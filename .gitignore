@@ -6,3 +6,6 @@ dist/
 .env.*
 .DS_Store
 *.log
+__pycache__/
+*.egg-info/
+.venv/

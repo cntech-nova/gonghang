@@ -241,8 +241,10 @@ Extra behaviour such as compression, encryption, validation or reconnecting belo
 | [`test/types.ts`](../test/types.ts) | The type-level tests. It is never run; it only has to compile. |
 | `test/contract.ts`, `test/fixtures/` | The contract the tests share, and the small programs on the far end of each transport. |
 | [`test/smoke.mjs`](../test/smoke.mjs) | A short run of the built file, on bun and on node and deno where they are installed. |
+| [`python/`](../python/README.md) | 공항 for Python: the same port, standard library only, for a component on the other end of `lines`. |
+| [`test/python.test.ts`](../test/python.test.ts) | The Python package against the TypeScript `lines` adapter, both ways. |
 | [`examples/`](../examples) | One small "kitchen" program, run over a worker, a child process and a WebSocket. |
-| `Makefile` | `make` installs, typechecks, tests, builds, and runs the smoke test. |
+| `Makefile` | `make` installs, typechecks, tests (Python too), builds, and runs the smoke test. `make release` tags a version with `dist/` on the tag. |
 
 `src/index.ts` reads top to bottom in four parts:
 

@@ -19,6 +19,9 @@ jobs:
         with:
           node-version: lts/*
       - uses: denoland/setup-deno@v2
-      # The same golden path as a fresh clone: install, typecheck, test, build,
-      # then run the built file on bun, node and deno.
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12" # the oldest the Python package supports
+      # The same golden path as a fresh clone: install, typecheck, test (Python
+      # included), build, then run the built file on bun, node and deno.
       - run: make
