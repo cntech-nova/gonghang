@@ -23,6 +23,12 @@ New here? [The guide](docs/guide.md) explains the whole thing with pictures.
 bun add @justin06lee/gonghang
 ```
 
+Or straight from GitHub, at a release tag. Each tag carries the built `dist/`, so there is nothing to build on install:
+
+```json
+"@justin06lee/gonghang": "github:justin06lee/gonghang#v0.1.0"
+```
+
 From a clone instead, run `make` in it once and then `bun add /path/to/공항` in your project.
 
 Or install nothing: the whole library is [`src/index.ts`](src/index.ts). Copy that file into a project and import from it.
@@ -294,7 +300,8 @@ bun examples/websocket/server.ts   # a server, then examples/websocket/client.ts
 ## Development
 
 ```sh
-make   # install, typecheck, test, build, then run the build on bun, node and deno
+make           # install, typecheck, test, build, then run the build on bun, node and deno
+make release   # tag the version in package.json, with dist/ on the tag, and push the tag
 ```
 
 `make` needs Python 3.12 or later for the Python package and the tests that talk to it; `PYTHON=python3.12 make` picks one.

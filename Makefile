@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := all
-.PHONY: all deps check test python build smoke clean
+.PHONY: all deps check test python build smoke release clean
 
 # The Python package, and the TypeScript tests that talk to it, need 3.12 or later.
 PYTHON ?= python3
@@ -32,6 +32,10 @@ smoke: build
 	@bun test/smoke.mjs
 	@if command -v node >/dev/null; then node test/smoke.mjs; fi
 	@if command -v deno >/dev/null; then deno run -A --no-lock test/smoke.mjs; fi
+
+# Tag and push the version in package.json, with dist/ on the tag so it installs from GitHub.
+release:
+	@scripts/release.sh
 
 clean:
 	@rm -rf dist
