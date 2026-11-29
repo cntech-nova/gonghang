@@ -26,7 +26,7 @@ bun add @justin06lee/gonghang
 Or straight from GitHub, at a release tag. Each tag carries the built `dist/`, so there is nothing to build on install:
 
 ```json
-"@justin06lee/gonghang": "github:justin06lee/gonghang#v0.1.0"
+"@justin06lee/gonghang": "github:justin06lee/gonghang#v0.1.1"
 ```
 
 From a clone instead, run `make` in it once and then `bun add /path/to/공항` in your project.

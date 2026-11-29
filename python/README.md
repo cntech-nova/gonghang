@@ -7,10 +7,10 @@ Standard library only, Python 3.12 or later.
 ## Install
 
 ```sh
-uv add "gonghang @ git+https://github.com/justin06lee/gonghang.git@v0.1.0#subdirectory=python"
+uv add "gonghang @ git+https://github.com/justin06lee/gonghang.git@v0.1.1#subdirectory=python"
 ```
 
-Or with pip: `pip install "gonghang @ git+https://github.com/justin06lee/gonghang.git@v0.1.0#subdirectory=python"`.
+Or with pip: `pip install "gonghang @ git+https://github.com/justin06lee/gonghang.git@v0.1.1#subdirectory=python"`.
 
 ## A component
 

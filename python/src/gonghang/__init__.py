@@ -28,7 +28,7 @@ from concurrent.futures import Future, ThreadPoolExecutor
 from typing import Any, BinaryIO, Callable
 
 __all__ = ["connect", "lines", "Port", "Lines", "PortError", "RemoteError", "Frame"]
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 
 Frame = dict[str, Any]
 """What travels: channel, id, from, kind ("send", "ask" or "answer"), name, and data, to or error."""

@@ -1,6 +1,6 @@
 {
   "name": "@justin06lee/gonghang",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "공항: tiny typed messaging between components. One shared contract, a port for each component, an adapter for every boundary.",
   "type": "module",
   "license": "MIT",
