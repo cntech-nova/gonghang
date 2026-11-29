@@ -70,7 +70,7 @@ Read from the repo at b103938; folded forward from finished turns since. Where i
 - Opt-in relay forwarding frames between adapters
 - Optional stack traces sent back with errors
 - tap and onError hooks for observing traffic and failures
-- Dead links fail waiting asks at once with disconnected error
+- Input close fails pending asks; already-due answers still sent
 - Size-capped line framing for untrusted stream peers
 - Python port speaking the same JSON line frames, standard library only
 - Zero dependencies in a single source file
