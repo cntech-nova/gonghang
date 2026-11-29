@@ -92,8 +92,10 @@ export interface Adapter {
    * can be shared. Return a function that stops listening, if there is one.
    *
    * If you can tell when the other side has left for good, call `gone` then.
-   * The port stops sending through this adapter, and asks that nothing could
-   * answer any more fail at once instead of waiting out their timeout.
+   * Asks that nothing could answer any more fail at once instead of waiting
+   * out their timeout. The port still delivers what it owes through this
+   * adapter, answers included, since a stream whose input has ended may still
+   * be read, but no longer reports a failure to send through it.
    */
   listen(receive: (frame: unknown) => void, gone: () => void): unknown;
 }
@@ -215,16 +217,18 @@ export function connect<C = Loose>(adapters: Adapter | Adapter[] = [], options: 
   };
 
   /**
-   * Push a frame through one adapter, unless nobody is left on the other side
-   * of it. Says whether the adapter took it; what it threw goes to `refused`.
+   * Push a frame through one adapter. Says whether the adapter took it; what
+   * it threw goes to `refused`. Through an adapter whose other side has gone,
+   * it is still tried, quietly: an input that ended may have left an output
+   * that is still read, as when a parent closes a child's stdin and waits for
+   * its answers. It doesn't count as taken there.
    */
   const push = (link: Adapter, f: Frame, refused: (error: unknown) => void = onError): boolean => {
-    if (lost.has(link)) return false;
     try {
       link.send(f);
-      return true;
+      return !lost.has(link);
     } catch (error) {
-      refused(error);
+      if (!lost.has(link)) refused(error);
       return false;
     }
   };

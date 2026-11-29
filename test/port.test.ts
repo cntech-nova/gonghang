@@ -470,15 +470,28 @@ describe("an adapter whose other side has gone", () => {
     expect((await failure(port.ask("now")))?.code).toBe("disconnected");
   });
 
-  test("gets nothing more sent through it", () => {
-    const only = link();
-    const port = connect<App>(only.adapter);
+  test("still delivers through it, but quietly", () => {
+    const errors: unknown[] = [];
+    let broken = false;
+    const sent: Frame[] = [];
+    let leave = () => {};
+    const adapter: Adapter = {
+      send: (frame) => {
+        if (broken) throw new Error("the pipe is gone too");
+        sent.push(frame);
+      },
+      listen: (_, gone) => void (leave = gone),
+    };
+    const port = connect<App>(adapter, { onError: (error) => errors.push(error) });
 
     port.send("tick");
-    only.leave();
-    port.send("tick");
+    leave();
+    port.send("tick"); // the input ended, but the output may still be read
+    broken = true;
+    port.send("tick"); // and when it isn't, nobody is told: the other side is gone, as already said
 
-    expect(only.sent).toHaveLength(1);
+    expect(sent).toHaveLength(2);
+    expect(errors).toHaveLength(0);
   });
 
   test("an ask keeps waiting while another adapter could still answer", async () => {
@@ -507,7 +520,6 @@ describe("an adapter whose other side has gone", () => {
     leaveOnAsk = true;
 
     expect((await failure(port.ask("now")))?.code).toBe("disconnected");
-    expect(only.sent).toHaveLength(0);
   });
 
   test("what the port answers itself is untouched", async () => {

@@ -26,7 +26,7 @@ bun add @justin06lee/gonghang
 Or straight from GitHub, at a release tag. Each tag carries the built `dist/`, so there is nothing to build on install:
 
 ```json
-"@justin06lee/gonghang": "github:justin06lee/gonghang#v0.1.0"
+"@justin06lee/gonghang": "github:justin06lee/gonghang#v0.1.1"
 ```
 
 From a clone instead, run `make` in it once and then `bun add /path/to/공항` in your project.
@@ -265,7 +265,7 @@ If nobody answered, you get a `PortError`:
 
 A `once` still waiting when its port closes rejects with the same `"closed"` error.
 
-`"disconnected"` comes from the adapter noticing, so the ask does not have to wait out its timeout. `websocket` notices when the socket closes, `lines` when a stream ends or fails, and `worker` when a MessagePort closes or a bun or node worker exits. Browsers and deno never say that a `Worker` has died, `memory` and `broadcast` have no single other side to lose, and with `custom` you say so yourself: close the port when the connection ends, as the server above does, or call `link.gone()` to keep the port and tell it. `onDisconnect` hears each adapter as it goes. A port holding several adapters fails its asks once all of them are gone. It is only told about its own adapters, so an ask that crossed a relay to a port that then died still ends at its timeout.
+`"disconnected"` comes from the adapter noticing, so the ask does not have to wait out its timeout. It means nothing more will arrive, not that nothing can be sent: a child whose stdin a parent closed after asking still answers what it was asked, so a port keeps delivering through an adapter that said it was gone, and only stops reporting failures there. `websocket` notices when the socket closes, `lines` when a stream ends or fails, and `worker` when a MessagePort closes or a bun or node worker exits. Browsers and deno never say that a `Worker` has died, `memory` and `broadcast` have no single other side to lose, and with `custom` you say so yourself: close the port when the connection ends, as the server above does, or call `link.gone()` to keep the port and tell it. `onDisconnect` hears each adapter as it goes. A port holding several adapters fails its asks once all of them are gone. It is only told about its own adapters, so an ask that crossed a relay to a port that then died still ends at its timeout.
 
 ## Other languages
 

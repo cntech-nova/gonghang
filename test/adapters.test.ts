@@ -188,6 +188,29 @@ describe("lines, at the edges", () => {
     expect(await asked).toBe(7);
   });
 
+  test("answers still go out after the input ends, as when a parent closes a child's stdin and waits", async () => {
+    const { stream, written, emit } = pipe();
+    const port = connect<App>(lines(stream));
+    cleanup.push(() => port.close());
+    port.answer("shout", async (text) => {
+      await new Promise((resolve) => setTimeout(resolve, 10));
+      return text.toUpperCase();
+    });
+    port.answer("fail", (reason) => {
+      throw new RangeError(reason);
+    });
+
+    const ask = (id: string, name: string, data: string) => JSON.stringify({ channel: "main", id, from: "x", kind: "ask", name, data }) + "\n";
+    emit("data", ask("x#1", "shout", "one") + ask("x#2", "fail", "two"));
+    emit("end");
+    await new Promise((resolve) => setTimeout(resolve, 30));
+
+    expect(written.map((frame) => [frame.to, frame.data ?? frame.error?.name])).toEqual([
+      ["x#2", "RangeError"],
+      ["x#1", "ONE"],
+    ]);
+  });
+
   test("and the same over a web stream that closes", async () => {
     const input = new ReadableStream<Uint8Array>({
       start(controller) {

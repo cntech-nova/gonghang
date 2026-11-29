@@ -7,10 +7,10 @@ Standard library only, Python 3.12 or later.
 ## Install
 
 ```sh
-uv add "gonghang @ git+https://github.com/justin06lee/gonghang.git@v0.1.0#subdirectory=python"
+uv add "gonghang @ git+https://github.com/justin06lee/gonghang.git@v0.1.1#subdirectory=python"
 ```
 
-Or with pip: `pip install "gonghang @ git+https://github.com/justin06lee/gonghang.git@v0.1.0#subdirectory=python"`.
+Or with pip: `pip install "gonghang @ git+https://github.com/justin06lee/gonghang.git@v0.1.1#subdirectory=python"`.
 
 ## A component
 
@@ -44,13 +44,17 @@ const chunks = await port.ask("chunk", text);
 | `port.send(name, data)` | Tell everyone. |
 | `port.on(name, fn)` | Hear a message every time. Returns a function that stops listening. |
 | `port.once(name, timeout=None)` | Wait for the next one and return its data. |
-| `port.serve_forever()` | Start, and wait until the other side goes away or the port closes. |
+| `port.serve_forever()` | Start, and wait until stdin ends or the port closes. Everything that arrived is answered before it returns. |
 | `port.start()` | Start reading without waiting. |
 | `port.close()` | Stop, and fail every ask and `once` still waiting. |
 
 **Register handlers first.** A port reads nothing until it starts, so the handlers you register are in place for the first frame. It starts at `serve_forever()`, at the first `ask()` or `once()`, or at `start()`.
 
 **Handlers run one at a time**, on a worker thread, in the order things arrived. A model that isn't thread-safe needs nothing extra. `connect(..., workers=4)` runs four at once. A handler may `ask` the other side while it answers, but if the other side asks back in turn, that question waits for a free worker.
+
+## When stdin closes
+
+The parent may close a child's stdin as soon as it has asked everything, and then read the answers. So the end of stdin means only that nothing more will arrive. Asks and `once` calls still waiting fail with `PortError("disconnected")`, because their answer can't come. But every ask that did arrive is still answered, the failures included, and `serve_forever()` returns once those answers are written. Writing stops only when a write itself fails.
 
 ## Options
 
@@ -79,7 +83,7 @@ Given `sys.stdout`, `lines` takes file descriptor 1 for frames and points everyt
 |---|---|
 | `RemoteError` | The answerer raised. Has `.name`, `.message`, and `.code` and `.stack` if it sent them. |
 | `PortError("timeout")` | Nobody answered in time. |
-| `PortError("disconnected")` | The other side went away: its end of the stream closed. |
+| `PortError("disconnected")` | The other side went away: the input ended, or a write failed. |
 | `PortError("closed")` | This port closed first. |
 | `TypeError`, `ValueError` | The data can't be JSON (a set, say, or NaN), so it was never sent. |
 

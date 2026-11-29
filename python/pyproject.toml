@@ -1,6 +1,6 @@
 [project]
 name = "gonghang"
-version = "0.1.0"
+version = "0.1.1"
 description = "공항 for Python: speak 공항 frames over stdin and stdout, or any pair of streams. Standard library only."
 readme = "README.md"
 license = "MIT"
