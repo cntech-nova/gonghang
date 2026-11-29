@@ -57,6 +57,16 @@ describe("python", () => {
     expect(await new Response(child.stderr).text()).toContain("a stray print, which must land on stderr");
   });
 
+  test("answers still come back when the parent closes stdin straight after asking", async () => {
+    const { child, port } = spawn("component.py");
+
+    const asked = [port.ask("sum", { a: 1, b: 2 }), port.ask("shout", "half"), port.ask("fail", "on purpose").catch((error: Error) => error.name)];
+    child.stdin.end(); // nothing more will be asked; Python still answers what it was given
+
+    expect(await Promise.all(asked)).toEqual([3, "HALF", "ValueError"]);
+    expect(await child.exited).toBe(0);
+  });
+
   test("Python asks back while it answers", async () => {
     const { port } = spawn("component.py");
     port.answer("base", () => 21);

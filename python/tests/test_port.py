@@ -268,6 +268,46 @@ class TheWire(Base):
         self.assertEqual(heard, ["once"])
 
 
+class HalfClosed(unittest.TestCase):
+    """The parent writes its asks and closes the child's stdin, then reads the answers: judgeman's case."""
+
+    def test_answers_still_go_out_after_the_input_ends(self):
+        port_in, feed = pipe()
+        answers, port_out = pipe()
+        port = connect(lines(port_in, port_out), workers=2)
+        self.addCleanup(port.close)
+        self.addCleanup(answers.close)
+
+        def slow(text):
+            time.sleep(0.05)
+            return text.upper()
+
+        def fail(reason):
+            raise ValueError(reason)
+
+        port.answer("shout", slow)
+        port.answer("fail", fail)
+        for id, name, data in (("x#1", "shout", "one"), ("x#2", "fail", "two"), ("x#3", "shout", "three")):
+            feed.write((json.dumps({"channel": "main", "id": id, "from": "x", "kind": "ask", "name": name, "data": data}) + "\n").encode())
+        feed.close()  # the input ends before any answer is ready
+
+        port.serve_forever()  # returns only once everything that arrived is answered
+        port_out.close()
+        got = {frame["to"]: frame.get("data") or frame["error"]["name"] for frame in map(json.loads, answers.read().decode().splitlines())}
+        self.assertEqual(got, {"x#1": "ONE", "x#2": "ValueError", "x#3": "THREE"})
+
+    def test_a_once_still_waiting_fails_when_the_input_ends(self):
+        port_in, feed = pipe()
+        out_read, port_out = pipe()
+        port = connect(lines(port_in, port_out))
+        self.addCleanup(port.close)
+        self.addCleanup(out_read.close)
+        threading.Timer(0.05, feed.close).start()
+        with self.assertRaises(PortError) as caught:
+            port.once("tick")
+        self.assertEqual(caught.exception.code, "disconnected")
+
+
 class Leaving(Base):
     def test_the_other_side_going_fails_the_asks_waiting_and_later_ones(self):
         p = self.pair()

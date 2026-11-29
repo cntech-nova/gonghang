@@ -222,8 +222,9 @@ class Port:
         self._count = 0
         self._lock = threading.RLock()
         self._closed = False
-        self._gone = False
-        self._over = threading.Event()  # set when the other side has gone or the port has closed
+        self._gone = False  # the input has ended: nothing more will arrive
+        self._mute = False  # a write has failed: nothing more can be sent
+        self._over = threading.Event()  # set when the input has ended or the port has closed
         self._pool = ThreadPoolExecutor(max_workers=workers, thread_name_prefix=f"gonghang-{self.name}")
         self._started = False
 
@@ -254,6 +255,8 @@ class Port:
         """Wait for the next time a message is sent, and return its data. Raises PortError if the port closes first."""
         if self._closed:
             raise PortError("closed", f'waited for "{name}" on a closed port')
+        if self._gone:
+            raise PortError("disconnected", f'waited for "{name}" after the other side went away')
         heard: Future[Any] = Future()
         stop = self.on(name, lambda data: _resolve(heard, data))
         self._onces.add(heard)
@@ -328,7 +331,12 @@ class Port:
         return self
 
     def serve_forever(self) -> None:
-        """Start, then wait until the other side goes away or the port closes, and for the handlers still running."""
+        """
+        Start, then wait until the input ends or the port closes. When the
+        input ends, everything that had arrived is still handled and its
+        answers written before this returns: the other side may have closed
+        only its half, and still be reading.
+        """
         self.start()
         self._over.wait()
         self._pool.shutdown(wait=not self._closed)
@@ -351,7 +359,7 @@ class Port:
 
     @property
     def gone(self) -> bool:
-        """Whether the other side has gone away."""
+        """Whether the input has ended, so that nothing more will arrive. Answers may still be written."""
         return self._gone
 
     def __enter__(self) -> Port:
@@ -384,14 +392,19 @@ class Port:
                 self._on_error(error)
 
     def _push(self, frame: Frame, strict: bool = False) -> None:
-        """Send a frame. One that can't be JSON raises; a stream that is gone counts as the other side leaving."""
-        if self._gone:
+        """
+        Send a frame. One that can't be JSON raises. The input having ended is
+        no reason to stop: the other side may have closed only its half. A
+        write that fails is, and counts as the other side leaving.
+        """
+        if self._mute:
             if strict:
                 raise PortError("disconnected", f'asked "{frame["name"]}" after the other side went away')
             return
         try:
             self._link.write(frame)
         except OSError:
+            self._mute = True
             self._lose()
             if strict:
                 raise PortError("disconnected", f'asked "{frame["name"]}" as the other side went away') from None
@@ -452,7 +465,7 @@ class Port:
             self._push(self._frame("answer", question["name"], to=question["id"], error=sorry))
 
     def _lose(self) -> None:
-        """The other side has gone: nothing can answer what we asked any more."""
+        """Nothing more will arrive, so no answer to what we asked, and no message we wait for."""
         with self._lock:
             if self._gone:
                 return
@@ -460,6 +473,8 @@ class Port:
             waiting, self._waiting = list(self._waiting.values()), {}
         for answer in waiting:
             _fail(answer, PortError("disconnected", "the other side went away before an answer came"))
+        for heard in list(self._onces):
+            _fail(heard, PortError("disconnected", "the other side went away before the message came"))
         self._over.set()
 
 
