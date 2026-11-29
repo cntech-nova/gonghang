@@ -23,6 +23,12 @@ New here? [The guide](docs/guide.md) explains the whole thing with pictures.
 bun add @justin06lee/gonghang
 ```
 
+Or straight from GitHub, at a release tag. Each tag carries the built `dist/`, so there is nothing to build on install:
+
+```json
+"@justin06lee/gonghang": "github:justin06lee/gonghang#v0.1.0"
+```
+
 From a clone instead, run `make` in it once and then `bun add /path/to/공항` in your project.
 
 Or install nothing: the whole library is [`src/index.ts`](src/index.ts). Copy that file into a project and import from it.
@@ -263,7 +269,15 @@ A `once` still waiting when its port closes rejects with the same `"closed"` err
 
 ## Other languages
 
-Frames are plain JSON, so a component in Go, Rust or Python can sit on the other end of `lines` or a WebSocket and speak them directly. There are three kinds:
+Frames are plain JSON, so a component in Go, Rust or Python can sit on the other end of `lines` or a WebSocket and speak them directly. For Python there is a package that does it for you, standard library only, in [`python/`](python/README.md):
+
+```python
+port = connect(lines(sys.stdin, sys.stdout), name="jane")
+port.answer("chunk", lambda text: text.split("\n\n"))
+port.serve_forever()
+```
+
+There are three kinds of frame:
 
 ```json
 {"channel":"main","id":"a#1","from":"a","kind":"send","name":"user.joined","data":{"name":"justin"}}
@@ -286,9 +300,12 @@ bun examples/websocket/server.ts   # a server, then examples/websocket/client.ts
 ## Development
 
 ```sh
-make   # install, typecheck, test, build, then run the build on bun, node and deno
+make           # install, typecheck, test, build, then run the build on bun, node and deno
+make release   # tag the version in package.json, with dist/ on the tag, and push the tag
 ```
 
-The tests drive every adapter over the real thing: web workers, node worker threads, a MessageChannel, a BroadcastChannel, a WebSocket server, child processes, process IPC and a TCP socket. `test/types.ts` is the type-level half: it only has to compile. `test/smoke.mjs` is the short proof that the built file works beyond bun: `make` runs it on node and deno too, wherever they are installed.
+`make` needs Python 3.12 or later for the Python package and the tests that talk to it; `PYTHON=python3.12 make` picks one.
+
+The tests drive every adapter over the real thing: web workers, node worker threads, a MessageChannel, a BroadcastChannel, a WebSocket server, child processes, process IPC and a TCP socket. `test/types.ts` is the type-level half: it only has to compile. `test/smoke.mjs` is the short proof that the built file works beyond bun: `make` runs it on node and deno too, wherever they are installed. `test/python.test.ts` runs the Python package against the TypeScript `lines` adapter, both ways.
 
 MIT licensed.

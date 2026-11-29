@@ -1,0 +1,19 @@
+[project]
+name = "gonghang"
+version = "0.1.0"
+description = "공항 for Python: speak 공항 frames over stdin and stdout, or any pair of streams. Standard library only."
+readme = "README.md"
+license = "MIT"
+authors = [{ name = "justin06lee" }]
+requires-python = ">=3.12"
+dependencies = []
+
+[project.urls]
+Repository = "https://github.com/justin06lee/gonghang"
+
+[build-system]
+requires = ["hatchling>=1.26"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/gonghang"]
