@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/gonghang.svg" alt="공항 (gonghang)" width="620" />
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/map/icon-dark.svg" /><img src="assets/map/icon.svg" width="16.35%" alt="" /></picture></p>
 
 # 공항
 
