@@ -31,7 +31,9 @@ import { dirname, join } from "node:path";
 type Part = { name: string; github: string; npm?: string; icon?: string };
 // the folders, beside this one, of the parts whose folder is not their name
 const FOLDER: Record<string, string> = { gonghang: "공항", "big-brother": "big brother" };
-const mine = (name: string): Part => ({ name, github: `https://github.com/justin06lee/${name}`, npm: `https://www.npmjs.com/package/@justin06lee/${name}` });
+// where our repos are on GitHub (the organisation); their npm packages keep the @justin06lee scope
+const ORG = "https://github.com/cntech-nova";
+const mine = (name: string): Part => ({ name, github: `${ORG}/${name}`, npm: `https://www.npmjs.com/package/@justin06lee/${name}` });
 // in the order a 공고 goes through them
 const PARTS: Part[] = [];
 // Everything that goes into this repo and everything that comes out of it: each a few plain words (they are
@@ -112,7 +114,7 @@ const gap = svg(GAP, UNDER, "");
 const lang = (word: string, on: boolean, dark: boolean) => svg(44, 32, `${words(dark)}${on ? `<rect x="2" y="4" width="40" height="24" rx="12" fill="${TONE}"/>` : ""}<text x="22" y="20.5" text-anchor="middle" font-size="12.5" font-weight="${on ? 600 : 500}"${on ? "" : ` style="fill:${dark ? "#7d8590" : "#818a94"}"`}>${word}</text>`, on ? `${word}: the language this is in` : word);
 // one of our repos: in the Korean README, its Korean README
 const FAMILY = ["pokeball", "hippocampus", "parietalis", "cortex", "simpleton", "jane", "nanotech", "goblin", "judgeman", "comparator", "brita", "panel", "big-brother", "dotta", "gonghang"];
-const repo = (url: string) => (KO && FAMILY.some((n) => url === `https://github.com/justin06lee/${n}`) ? `${url}/blob/master/README.ko.md` : url);
+const repo = (url: string) => (KO && FAMILY.some((n) => url === `${ORG}/${n}`) ? `${url}/blob/master/README.ko.md` : url);
 
 await mkdir(OUT, { recursive: true });
 for (const [dark, end] of [[false, ""], [true, "-dark"]] as const) for (const word of ["EN", "KO"]) for (const on of [true, false]) await Bun.write(join(OUT, `lang-${word.toLowerCase()}${on ? "-on" : ""}${end}.svg`), lang(word, on, dark));
@@ -168,7 +170,7 @@ for (const [dark, end] of [[false, ""], [true, "-dark"]] as const) {
 // the five and their four lines take 90% of the README's width
 const archWhole = ARCH.length * BOX.w + (ARCH.length - 1) * GAP;
 const archPicture = (file: string, w: number, alt: string) => `<picture><source media="(prefers-color-scheme: dark)" srcset="assets/map/${file}-dark.svg" /><img src="assets/map/${file}.svg" width="${((w / archWhole) * 90).toFixed(2)}%" alt="${alt}" /></picture>`;
-const arch = `<p align="center">${ARCH.map((s) => `<a href="${repo(`https://github.com/justin06lee/${s.name}`)}">${archPicture(`arch-${s.name}`, BOX.w, s.name)}</a>`).join(archPicture("arch-line", GAP, ""))}</p>`;
+const arch = `<p align="center">${ARCH.map((s) => `<a href="${repo(`${ORG}/${s.name}`)}">${archPicture(`arch-${s.name}`, BOX.w, s.name)}</a>`).join(archPicture("arch-line", GAP, ""))}</p>`;
 
 // ── what this repo is made of ────────────────────────────────────────────────
 // A repo with no parts of its own (PARTS empty: a leaf, built on nothing but 공항 and outside libraries) has no
@@ -204,7 +206,7 @@ const pct = (w: number) => `${((w / whole) * (ENDS.length ? 94 : 80)).toFixed(2)
 const img = (file: string, w: number, alt = "") => `<img src="assets/map/${file}.svg" width="${pct(w)}" align="top" alt="${alt}" />`;
 const worded = (file: string, w: number, alt: string) => `<picture><source media="(prefers-color-scheme: dark)" srcset="assets/map/${file}-dark.svg" />${img(file, w, alt)}</picture>`;
 const top = PARTS.map((p) => `<a href="${repo(p.github)}">${worded(p.name, BOX.w, p.name)}</a>`).join(img("line", GAP));
-const under = PARTS.map((p) => (p.npm ? `<a href="${p.github}">${worded("github", BOX.w / 2, `${p.name} on GitHub`)}</a><a href="${p.npm}">${worded("npm", BOX.w / 2, `${p.name} on npm`)}</a>` : `<a href="${p.github}">${worded("github-wide", BOX.w, `${p.name} on GitHub`)}</a>`)).join(img("gap", GAP));
+const under = PARTS.map((p) => (p.npm ? `<a href="${repo(p.github)}">${worded("github", BOX.w / 2, `${p.name} on GitHub`)}</a><a href="${p.npm}">${worded("npm", BOX.w / 2, `${p.name} on npm`)}</a>` : `<a href="${repo(p.github)}">${worded("github-wide", BOX.w, `${p.name} on GitHub`)}</a>`)).join(img("gap", GAP));
 const all = (list: End[]) => list.map((e) => said(e, KO)).join(", ");
 const first = INPUTS.length ? worded(KO ? "input-ko" : "input", END, `${KO ? "입력" : "in"}: ${all(INPUTS)}`) : "", last = OUTPUTS.length ? worded(KO ? "output-ko" : "output", END, `${KO ? "출력" : "out"}: ${all(OUTPUTS)}`) : "";
 const hung = (which: "input" | "output", list: End[]) => (!list.length ? "" : list.length > 1 ? worded(`${which}-more${KO ? "-ko" : ""}`, END, "") : img("gap-end", END));

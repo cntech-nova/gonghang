@@ -1,9 +1,9 @@
-<!-- README.md in Korean, made from it (0dd613f66e1b) by tools/readme-ko.ts with macOS's translator. Change README.md and run that again: never this file. -->
+<!-- README.md in Korean, made from it (33139a50317a) by tools/readme-ko.ts with macOS's translator. Change README.md and run that again: never this file. -->
 <div align="center">
 
 <!-- map: made by tools/readme-map.ts -->
 <p align="right"><a href="README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/map/lang-en-dark.svg" /><img src="assets/map/lang-en.svg" width="44" alt="EN" /></picture></a><picture><source media="(prefers-color-scheme: dark)" srcset="assets/map/lang-ko-on-dark.svg" /><img src="assets/map/lang-ko-on.svg" width="44" alt="KO" /></picture></p>
-<p align="center"><a href="https://github.com/justin06lee/pokeball/blob/master/README.ko.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/map/arch-pokeball-dark.svg" /><img src="assets/map/arch-pokeball.svg" width="14.54%" alt="pokeball" /></picture></a><picture><source media="(prefers-color-scheme: dark)" srcset="assets/map/arch-line-dark.svg" /><img src="assets/map/arch-line.svg" width="4.32%" alt="" /></picture><a href="https://github.com/justin06lee/hippocampus/blob/master/README.ko.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/map/arch-hippocampus-dark.svg" /><img src="assets/map/arch-hippocampus.svg" width="14.54%" alt="hippocampus" /></picture></a><picture><source media="(prefers-color-scheme: dark)" srcset="assets/map/arch-line-dark.svg" /><img src="assets/map/arch-line.svg" width="4.32%" alt="" /></picture><a href="https://github.com/justin06lee/parietalis/blob/master/README.ko.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/map/arch-parietalis-dark.svg" /><img src="assets/map/arch-parietalis.svg" width="14.54%" alt="parietalis" /></picture></a><picture><source media="(prefers-color-scheme: dark)" srcset="assets/map/arch-line-dark.svg" /><img src="assets/map/arch-line.svg" width="4.32%" alt="" /></picture><a href="https://github.com/justin06lee/cortex/blob/master/README.ko.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/map/arch-cortex-dark.svg" /><img src="assets/map/arch-cortex.svg" width="14.54%" alt="cortex" /></picture></a><picture><source media="(prefers-color-scheme: dark)" srcset="assets/map/arch-line-dark.svg" /><img src="assets/map/arch-line.svg" width="4.32%" alt="" /></picture><a href="https://github.com/justin06lee/simpleton/blob/master/README.ko.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/map/arch-simpleton-dark.svg" /><img src="assets/map/arch-simpleton.svg" width="14.54%" alt="simpleton" /></picture></a></p>
+<p align="center"><a href="https://github.com/cntech-nova/pokeball/blob/master/README.ko.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/map/arch-pokeball-dark.svg" /><img src="assets/map/arch-pokeball.svg" width="14.54%" alt="pokeball" /></picture></a><picture><source media="(prefers-color-scheme: dark)" srcset="assets/map/arch-line-dark.svg" /><img src="assets/map/arch-line.svg" width="4.32%" alt="" /></picture><a href="https://github.com/cntech-nova/hippocampus/blob/master/README.ko.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/map/arch-hippocampus-dark.svg" /><img src="assets/map/arch-hippocampus.svg" width="14.54%" alt="hippocampus" /></picture></a><picture><source media="(prefers-color-scheme: dark)" srcset="assets/map/arch-line-dark.svg" /><img src="assets/map/arch-line.svg" width="4.32%" alt="" /></picture><a href="https://github.com/cntech-nova/parietalis/blob/master/README.ko.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/map/arch-parietalis-dark.svg" /><img src="assets/map/arch-parietalis.svg" width="14.54%" alt="parietalis" /></picture></a><picture><source media="(prefers-color-scheme: dark)" srcset="assets/map/arch-line-dark.svg" /><img src="assets/map/arch-line.svg" width="4.32%" alt="" /></picture><a href="https://github.com/cntech-nova/cortex/blob/master/README.ko.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/map/arch-cortex-dark.svg" /><img src="assets/map/arch-cortex.svg" width="14.54%" alt="cortex" /></picture></a><picture><source media="(prefers-color-scheme: dark)" srcset="assets/map/arch-line-dark.svg" /><img src="assets/map/arch-line.svg" width="4.32%" alt="" /></picture><a href="https://github.com/cntech-nova/simpleton/blob/master/README.ko.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/map/arch-simpleton-dark.svg" /><img src="assets/map/arch-simpleton.svg" width="14.54%" alt="simpleton" /></picture></a></p>
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/map/icon-dark.svg" /><img src="assets/map/icon.svg" width="16.35%" alt="" /></picture></p>
 <!-- /map -->
 
@@ -16,7 +16,7 @@
 
 ---
 
-공항(*gonghang*, "공항"을 뜻하는 한국어)은 프로그램의 구성 요소들이 서로 어디에 있는지 모른 채 서로 대화할 수 있도록 허용합니다: 하나의 프로세스 내에 두 개의 모듈, 페이지와 그 작업자, 브라우저와 서버, 부모 프로세스와 그 자녀. 당신은 한 번에 말할 수 있는 것을 평범한 TypeScript 유형으로 적습니다. 각 조각은 포트를 열고 동일한 몇 가지 동사를 사용하며, 그 사이에 있는 것은 무엇이든 사용됩니다.
+공항 (*gonghang*, "공항"을 의미하는 한국어)는 프로그램의 각 구성 요소가 서로 어디에 있는지 모른 채 서로 대화할 수 있도록 허용합니다: 하나의 프로세스 내에 두 개의 모듈, 페이지와 그 작업자, 브라우저와 서버, 부모 프로세스와 그 자녀. 당신은 한 번에 말할 수 있는 것을 평범한 TypeScript 유형으로 적습니다. 각 조각은 포트를 열고 동일한 몇 가지 동사를 사용하며, 그 사이에 있는 것은 무엇이든 사용됩니다.
 
 의존성이 없는 하나의 파일이며, bun, node, deno 및 브라우저에서 실행됩니다.
 
@@ -31,7 +31,7 @@ bun add @justin06lee/gonghang
 또는 GitHub에서 바로, 출시 태그에서. 각 태그에는 기본 `dist/`이 포함되어 있으므로 설치 시 구축할 것이 없습니다:
 
 ```json
-"@justin06lee/gonghang": "github:justin06lee/gonghang#v0.1.1"
+"@justin06lee/gonghang": "github:cntech-nova/gonghang#v0.1.1"
 ```
 
 클론에서 대신 `make`를 한 번 실행한 다음 프로젝트에서 `bun add /path/to/공항`을 실행하세요.

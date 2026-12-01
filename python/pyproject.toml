@@ -9,7 +9,7 @@ requires-python = ">=3.12"
 dependencies = []
 
 [project.urls]
-Repository = "https://github.com/justin06lee/gonghang"
+Repository = "https://github.com/cntech-nova/gonghang"
 
 [build-system]
 requires = ["hatchling>=1.26"]

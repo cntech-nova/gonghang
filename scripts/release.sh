@@ -3,7 +3,7 @@
 #
 #   make release
 #
-# dist/ is built, not kept on master, so `bun add github:justin06lee/gonghang`
+# dist/ is built, not kept on master, so `bun add github:cntech-nova/gonghang`
 # would find nothing to import. The release tag points instead at a commit
 # made on top of master that adds the built dist/. master itself never holds
 # it. The Python package in python/ rides on the same tag.
@@ -32,4 +32,4 @@ git commit -q -m "release: $tag, with dist/ built so it installs from GitHub" -m
 git tag -a "$tag" -m "Release $tag"
 git switch -q master
 git push -q origin "$tag"
-echo "✓ $tag pushed: github:justin06lee/gonghang#$tag"
+echo "✓ $tag pushed: github:cntech-nova/gonghang#$tag"

@@ -1,16 +1,16 @@
 # 공항 for Python
 
-A Python component that speaks [공항](https://github.com/justin06lee/gonghang) frames: one JSON object per line, over stdin and stdout or any pair of streams. A TypeScript program spawns it and talks to it with `lines(child.stdout, child.stdin)`, and the component answers, asks, sends and listens with the same verbs.
+A Python component that speaks [공항](https://github.com/cntech-nova/gonghang) frames: one JSON object per line, over stdin and stdout or any pair of streams. A TypeScript program spawns it and talks to it with `lines(child.stdout, child.stdin)`, and the component answers, asks, sends and listens with the same verbs.
 
 Standard library only, Python 3.12 or later.
 
 ## Install
 
 ```sh
-uv add "gonghang @ git+https://github.com/justin06lee/gonghang.git@v0.1.1#subdirectory=python"
+uv add "gonghang @ git+https://github.com/cntech-nova/gonghang.git@v0.1.1#subdirectory=python"
 ```
 
-Or with pip: `pip install "gonghang @ git+https://github.com/justin06lee/gonghang.git@v0.1.1#subdirectory=python"`.
+Or with pip: `pip install "gonghang @ git+https://github.com/cntech-nova/gonghang.git@v0.1.1#subdirectory=python"`.
 
 ## A component
 

@@ -96,6 +96,12 @@ const ask = async (texts: string[]): Promise<(string | null)[]> => {
 const KEPT = join(homedir(), "Library", "Caches", "readme-ko", `${basename(dirname(import.meta.dir))}.json`);
 const known: Record<string, string> = (await Bun.file(KEPT).exists()) ? await Bun.file(KEPT).json().catch(() => ({})) : {};
 const marks = (s: string) => [...s.matchAll(/⟦(\d+)⟧/g)].map((m) => m[1]).sort().join(",");
+// A Korean sentence is kept only if it has every mark, and every link still a link: each `](⟦n⟧)` with its
+// `[…]` before it (the translator sometimes drops the brackets and leaves the address in round ones).
+const links = (s: string) => [...s.matchAll(/\[[^\[\]]*\]\(⟦(\d+)⟧\)/g)].map((m) => m[1]).sort().join(",");
+const whole = (english: string, korean: string) => marks(korean) === marks(english) && links(korean) === links(english);
+// (a sentence kept by an earlier version of these checks is checked again: one that fails is asked again)
+for (const [t, k] of Object.entries(known)) if (!whole(t, k)) delete known[t];
 const korean = async (texts: string[], what: string): Promise<Map<string, string>> => {
   const todo = [...new Set(texts)].filter((t) => !(t in known));
   const began = Date.now();
@@ -104,7 +110,7 @@ const korean = async (texts: string[], what: string): Promise<Map<string, string
     const got = await ask(some);
     some.forEach((t, n) => {
       const k = got[n]?.replace(/⟦\s*(\d+)\s*⟧/g, "⟦$1⟧");
-      if (k && marks(k) === marks(t)) known[t] = k;
+      if (k && whole(t, k)) known[t] = k;
     });
     await mkdir(dirname(KEPT), { recursive: true });
     await Bun.write(KEPT, JSON.stringify(known, null, 1));
@@ -128,6 +134,9 @@ const piece = (raw: string): Piece => {
     .replace(/<\/?[a-zA-Z][^>]*>/g, mark) // html
     .replace(/https?:\/\/[^\s)]+/g, mark); // a bare address
   t = t.replace(NAMED, mark);
+  // Korean (and Chinese) already in the English is kept as written: the translator would put its own words
+  // for it (주관 지역 → 관할 지역, 자부담 → 자부담금). A run of it, spaces and · between, is one mark.
+  t = t.replace(/[\u3131-\u318e\uac00-\ud7a3\u4e00-\u9fff](?:[\s·]*[\u3131-\u318e\uac00-\ud7a3\u4e00-\u9fff])*/g, mark);
   const sentences = /[A-Za-z]{2}/.test(t.replace(/⟦\d+⟧/g, "")) ? t.split(/(?<=[.!?][)"'*_\]]{0,3})\s+(?=[[("'*_]{0,3}[A-Z⟦])/) : [];
   return { raw, marked: t, kept, sentences };
 };
@@ -141,8 +150,12 @@ const closed = (word: string): "open" | "closed" | "l" | null => {
   return null;
 };
 const PARTICLE: [RegExp, string, string][] = [[/^(이|가)(?=[\s,.)]|$)/, "이", "가"], [/^(은|는)(?=[\s,.)]|$)/, "은", "는"], [/^(을|를)(?=[\s,.)]|$)/, "을", "를"], [/^(과|와)(?=[\s,.)]|$)/, "과", "와"], [/^(으로|로)(?=[\s,.)]|$)/, "으로", "로"]];
+// Two more things the translator does around a mark, put right before the marks are filled in: a possessive
+// "'s" after a link or a name comes back as "'의" (the apostrophe stays), and the space before a mark is
+// dropped after Korean, a comma or a full stop ("9개에서만jane의"), where Korean keeps it.
+const tidy = (s: string) => s.replace(/([)\]⟧])['’]의/g, "$1의").replace(/([가-힣,.])(?=⟦\d+⟧|\[⟦\d+⟧)/g, "$1 ");
 const restore = (s: string, kept: string[]) =>
-  s.replace(/⟦(\d+)⟧([가-힣]{0,2})/g, (_, n, after: string) => {
+  tidy(s).replace(/⟦(\d+)⟧([가-힣]{0,2})/g, (_, n, after: string) => {
     const word = kept[Number(n)]!;
     const end = closed(word);
     if (end && after) for (const [re, shut, open] of PARTICLE) if (re.test(after)) return word + after.replace(re, end === "closed" || (end === "l" && shut !== "으로") ? shut : open);
@@ -219,6 +232,6 @@ const out = lines.map((l) => {
 const made = out.join("\n")
   .replace("\u0000MAP\u0000", () => mapBlock)
   .replace(/\]\(#([^)\s]+)\)/g, (whole, to) => (moved.has(to) ? `](#${moved.get(to)})` : whole))
-  .replace(new RegExp(`\\]\\((https://github\\.com/justin06lee/(?:${FAMILY.join("|")}))/?\\)`, "g"), "]($1/blob/master/README.ko.md)");
+  .replace(new RegExp(`\\]\\((https://github\\.com/cntech-nova/(?:${FAMILY.join("|")}))/?\\)`, "g"), "]($1/blob/master/README.ko.md)");
 await Bun.write(MADE, `${STAMP(sha)}\n${made}`);
 console.error(`README.ko.md: written in ${((Date.now() - began) / 1000).toFixed(1)}s${left ? `, ${left} clause${left > 1 ? "s" : ""} left in English` : ""}`);
