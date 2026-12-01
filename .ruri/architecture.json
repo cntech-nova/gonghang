@@ -119,14 +119,16 @@
     "test/ — bun test suite and fixtures (test/fixtures/), with contract.ts shared by tests",
     "test/types.ts — compile-time checks that @ts-expect-error mistakes stay mistakes",
     "test/smoke.mjs — runs the built dist/index.js on bun, node and deno",
+    "test/readme.test.ts — checks the README map block and README.ko.md",
     "examples/ — worker, process and websocket demos sharing examples/contract.ts",
     "docs/guide.md — the guide, with diagrams in docs/diagrams/",
     "assets/gonghang.svg — the logo used in the README",
+    "assets/icon.svg — 24 px outline icon drawn inside this project's box on README maps",
+    "tools/readme-map.ts, tools/readme-ko.ts — write the README map block and the Korean README.ko.md",
     "scripts/release.sh — tags the version and pushes dist/ on the tag",
-    "Makefile — the golden path: deps, check, test, python, build, smoke, release, clean",
+    "Makefile — the golden path: deps, check, test, python, build, smoke, readme, release, clean",
     "package.json — scripts, devDependencies, and main ./dist/index.js",
-    "tsconfig.build.json — build config that emits dist/",
-    "bun.lock — lockfile, enforced with --frozen-lockfile in CI"
+    "tsconfig.build.json — build config that emits dist/"
   ],
   "run": [
     "make — full golden path: install, typecheck, tests, Python tests, build, smoke test",
